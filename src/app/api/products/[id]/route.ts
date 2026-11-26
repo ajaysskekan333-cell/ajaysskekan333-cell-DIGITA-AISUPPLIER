@@ -1,0 +1,7 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { prisma } from '@/lib/db/prisma';
+import { requirePaidTenantUser } from '@/lib/billing/subscription';
+const schema=z.object({title:z.string().trim().min(2).max(180).optional(),description:z.string().max(2000).optional(),price:z.string().regex(/^\d{1,10}(\.\d{1,2})?$/).optional(),stock:z.number().int().min(0).max(1000000).optional(),imageUrl:z.string().url().max(2048).nullable().optional(),videoUrl:z.string().url().max(2048).nullable().optional()});
+export async function PATCH(req:Request,ctx:{params:Promise<{id:string}>}){try{const {tenantId}=await requirePaidTenantUser();const {id}=await ctx.params;const p=schema.safeParse(await req.json());if(!p.success)return NextResponse.json({error:'Invalid product data'},{status:400});const r=await prisma.product.updateMany({where:{id,tenantId},data:p.data});return r.count?NextResponse.json({ok:true}):NextResponse.json({error:'Not found'},{status:404});}catch{return NextResponse.json({error:'Unauthorized or subscription paused'},{status:401});}}
+export async function DELETE(_req:Request,ctx:{params:Promise<{id:string}>}){try{const {tenantId}=await requirePaidTenantUser();const {id}=await ctx.params;const r=await prisma.product.deleteMany({where:{id,tenantId}});return NextResponse.json({deleted:r.count});}catch{return NextResponse.json({error:'Unauthorized or subscription paused'},{status:401});}}

@@ -1,0 +1,7 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { requirePaidTenantUser } from '@/lib/billing/subscription';
+import { prisma } from '@/lib/db/prisma';
+const schema = z.object({ status: z.enum(['PENDING_REVIEW','APPROVED','REJECTED']), title: z.string().trim().min(2).max(180).optional(), supplier: z.string().max(180).nullable().optional(), costPrice: z.number().nonnegative().nullable().optional(), sellPrice: z.number().nonnegative().nullable().optional(), evidence: z.string().max(1500).optional() });
+export async function PATCH(req: Request, ctx: { params: Promise<{id:string}> }) { try { const {tenantId}=await requirePaidTenantUser(); const {id}=await ctx.params; const body=schema.safeParse(await req.json()); if(!body.success)return NextResponse.json({error:'Invalid data'},{status:400}); const result=await prisma.trendProduct.updateMany({where:{id,tenantId},data:body.data}); if(!result.count)return NextResponse.json({error:'Not found'},{status:404}); return NextResponse.json({ok:true}); } catch { return NextResponse.json({error:'Unauthorized'},{status:401}); } }
+export async function DELETE(_req: Request, ctx: { params: Promise<{id:string}> }) { try { const {tenantId}=await requirePaidTenantUser(); const {id}=await ctx.params; const result=await prisma.trendProduct.deleteMany({where:{id,tenantId}}); return NextResponse.json({deleted:result.count}); } catch { return NextResponse.json({error:'Unauthorized'},{status:401}); } }

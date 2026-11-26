@@ -1,0 +1,25 @@
+{
+  "product": "DIGITAL AI SUPPLIER",
+  "version": "2.0.0",
+  "releaseType": "testing-bundle",
+  "builtAt": "2026-11-26",
+  "includes": [
+    "F1-F14 merged baseline",
+    "OTP and seven-day trial source",
+    "subscription and Razorpay source",
+    "tenant-scoped product CRUD",
+    "AI trend inbox with 50 suggestions per generation",
+    "daily trend cron",
+    "supplier directory",
+    "dropshipping order drafts",
+    "CI workflow",
+    "master Marathi requirements PDF"
+  ],
+  "knownLimitations": [
+    "Full build/typecheck and live PostgreSQL migration not verified in this environment",
+    "External OTP/payment/AI/marketplace/shipping providers require credentials and testing",
+    "Trend leads are AI-generated suggestions, not verified live demand or supplier offers",
+    "Dropshipping does not automatically purchase or dispatch orders",
+    "Auto code deployment requires GitHub CI and hosting configuration"
+  ]
+}
